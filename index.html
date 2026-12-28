@@ -59,9 +59,15 @@
     <div id="offline-banner" class="banner" hidden>
       <div>
         <strong>Sin conexión con el servidor de descargas.</strong>
-        Revisa la dirección del servidor en <button id="banner-settings" class="btn-txt" type="button">Ajustes</button>.
-        Si usas el servidor local, ejecútalo en tu PC: <code>python descargar_web.py</code>
-        — ¿no lo tienes? <a class="link" href="servidor-local.zip" download>Descargar servidor local (.zip)</a>
+        Netlify solo sirve esta página: las descargas las hace un servidor Python.
+        <br>
+        <b>En tu PC:</b> ejecuta <code>python descargar_web.py</code> (o
+        <a class="link" href="servidor-local.zip" download>descarga el servidor local (.zip)</a>)
+        y deja la dirección <code>http://127.0.0.1:8765</code>.
+        <br>
+        <b>Online sin tu PC:</b> despliega el backend en la nube (Render, pasos en
+        <code>cloud/README.md</code>) y pon su URL y token en
+        <button id="banner-settings" class="btn-txt" type="button">Ajustes</button>.
       </div>
     </div>
 
@@ -170,9 +176,9 @@
     <form method="dialog" class="dialog-form" id="form-settings">
       <h2>Ajustes</h2>
       <label class="field">
-        <span class="lbl">Dirección del servidor local (API)</span>
+        <span class="lbl">Dirección del servidor de descargas (API)</span>
         <input id="in-api" type="text" spellcheck="false" placeholder="http://127.0.0.1:8765">
-        <span class="hint">Si abres la web desde Netlify, esto apunta a tu PC. Si la abres desde <code>python descargar_web.py</code>, déjalo vacío.</span>
+        <span class="hint">Netlify no puede ejecutar el servidor Python: la página solo llama a la API que pongas aquí. En tu PC: <code>http://127.0.0.1:8765</code>. Si desplegaste el backend en la nube (Render): su URL <code>https://…</code>. Si abres la web desde <code>python descargar_web.py</code>, déjalo vacío.</span>
       </label>
       <label class="field">
         <span class="lbl">Cookies de YouTube (si el 403 persiste)</span>
