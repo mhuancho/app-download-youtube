@@ -53,15 +53,22 @@ Para que quede por defecto en el build: en Netlify → *Site configuration →
 Environment variables* agrega `VITE_API_URL=https://download-youtube-api.onrender.com`
 y haz *Trigger deploy* (el formulario de Ajustes también sirve sin rebuild).
 
-## Si YouTube bloquea la IP del hosting (403 / «Sign in to confirm…»)
+## Si YouTube pide verificación («Sign in to confirm you're not a bot»)
 
-Los servidores en la nube comparten IPs y YouTube suele pedir verificación.
-Opciones:
+Los servidores en la nube comparten IPs y YouTube suele pedir verificación
+(también puede responder 403). Opciones:
 
-- El servidor ya reintenta solo (6 intentos rotando cliente).
-- Pon cookies: en Render → *Environment* agrega `YT_COOKIES` con el contenido
-  de un `cookies.txt` de YouTube (formato Netscape; expórtalo de tu navegador).
-  El servidor lo escribe a un archivo temporal y lo usa en cada descarga.
+- El servidor ya reintenta solo (6 intentos rotando cliente de YouTube).
+- **Cookies (lo que funciona):** en tu biblioteca ejecuta
+  `python _cookies_youtube.py chrome --clip` (o `edge`, `firefox`; lee las
+  cookies del navegador y copia el base64 al portapapeles) y en Render →
+  servicio `download-youtube-api` → *Environment* → **Add Environment
+  Variable** → `YT_COOKIES_B64` = pegar (Ctrl+V) → *Save*. El servicio se
+  reinicia y usa esas cookies en cada descarga.
+  También sirve `YT_COOKIES` = contenido de un `cookies.txt` (formato Netscape,
+  p. ej. de la extensión «Get cookies.txt LOCALLY»); o
+  `python _cookies_youtube.py --archivo cookies.txt --clip` si ya lo tienes.
+  Las cookies son credenciales de tu cuenta: no las compartas ni las subas a GitHub.
 - Si sigue, usa el backend en tu PC (`python descargar_web.py`) en vez de la nube.
 
 ## Variables de entorno
@@ -71,6 +78,7 @@ Opciones:
 | `API_TOKEN` | Si está, la API exige la cabecera `X-API-Token` (la web lo manda desde Ajustes). |
 | `DOWNLOAD_YOUTUBE_NUBE` | `1` = modo nube (igual que `--nube`). |
 | `PORT` | Lo pone el hosting (Render); el servidor escucha en `0.0.0.0:$PORT`. |
+| `YT_COOKIES_B64` | Opcional: `cookies.txt` de YouTube en base64 (una línea; lo genera `_cookies_youtube.py --clip`). |
 | `YT_COOKIES` | Opcional: contenido de `cookies.txt` (Netscape) para YouTube. |
 
 ## API (modo nube)

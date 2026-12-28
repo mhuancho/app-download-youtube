@@ -74,15 +74,30 @@ def _version_ytdlp():
 
 
 def _cookies_nube():
-    """En la nube no hay navegador: si existe la env YT_COOKIES (contenido de un
-    cookies.txt de YouTube, formato Netscape), se escribe a un archivo temporal."""
+    """En la nube no hay navegador: las cookies de YouTube salen de las env
+    YT_COOKIES (contenido de un cookies.txt Netscape) o YT_COOKIES_B64 (el mismo
+    archivo en base64, una sola linea). Se escriben a un archivo temporal y
+    yt-dlp las usa en cada descarga (sirve para "Sign in to confirm you're not
+    a bot", que YouTube pide a las IPs de los servidores)."""
     global _COOKIES_NUBE
     if _COOKIES_NUBE is None:
         txt = os.environ.get("YT_COOKIES", "")
+        b64 = os.environ.get("YT_COOKIES_B64", "").strip()
+        if not txt.strip() and b64:
+            try:
+                import base64
+                txt = base64.b64decode(b64).decode("utf-8", "replace")
+            except Exception:  # noqa: BLE001
+                txt = ""
+        txt = txt.strip()
+        if len(txt) >= 2 and txt[0] in "\"'" and txt[-1] == txt[0]:
+            txt = txt[1:-1].strip()   # pegado entre comillas
+        if "\n" not in txt and "\\n" in txt:
+            txt = txt.replace("\\r", "").replace("\\n", "\n")   # \n literal de una sola linea
         if txt.strip():
             p = Path(tempfile.gettempdir()) / "yt_cookies.txt"
             try:
-                p.write_text(txt, encoding="utf-8")
+                p.write_text(txt + ("" if txt.endswith("\n") else "\n"), encoding="utf-8")
                 _COOKIES_NUBE = str(p)
             except OSError:
                 _COOKIES_NUBE = ""
@@ -458,8 +473,9 @@ def main():
         print(f"  Biblioteca: {ROOT}")
     print(f"  yt-dlp {_version_ytdlp()} · reintentos por descarga: {dy.REINTENTOS_POR_DEFECTO}"
           + (" · token requerido (X-API-Token)" if API_TOKEN else ""))
-    if NUBE and os.environ.get("YT_COOKIES", "").strip():
-        print("  cookies: YT_COOKIES (cookies.txt de YouTube)")
+    if NUBE and (os.environ.get("YT_COOKIES", "").strip()
+                 or os.environ.get("YT_COOKIES_B64", "").strip()):
+        print("  cookies: YT_COOKIES / YT_COOKIES_B64 (cookies.txt de YouTube)")
     print("  Ctrl+C para parar.")
     print("=" * 64, flush=True)
     if not args.no_browser and host in ("127.0.0.1", "localhost"):
