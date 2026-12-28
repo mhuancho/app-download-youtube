@@ -1,0 +1,17 @@
+{
+  "name": "download-youtube-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Download YouTube: interfaz web para descargar musica a la biblioteca",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "cloud": "node cloud/armar.mjs"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.4",
+    "vite": "^8.4.6"
+  }
+}

@@ -1,0 +1,42 @@
+DOWNLOAD YOUTUBE · SERVIDOR LOCAL
+========================================
+
+Este ZIP trae el servidor local que hace las descargas (yt-dlp + ffmpeg).
+La web (Netlify) es solo la interfaz: cuando pulsas Descargar, llama a este
+servidor que corre en tu PC (http://127.0.0.1:8765).
+
+REQUISITOS
+  - Python 3.10 o superior instalado (python.org / Microsoft Store)
+  - Conexion a internet
+
+USO (Windows)
+  1) Descomprime este ZIP dentro de tu carpeta de biblioteca (la que tiene
+     _DESCARGAS, _MAPA_ORGANIZACION.csv y las carpetas 01_.. 12_..).
+     Tambien sirve cualquier carpeta: las descargas caen en _DESCARGAS
+     junto al script.
+  2) Doble clic a INICIAR.bat  (instala yt-dlp, imageio-ffmpeg y mutagen la
+     primera vez y abre el servidor en http://127.0.0.1:8765).
+  3) Abre la web (la de Netlify o http://127.0.0.1:8765), engranaje (Ajustes)
+     y verifica que la API sea http://127.0.0.1:8765.
+  4) Pega la URL de YouTube o el nombre de la cancion -> Descargar.
+
+USO (macOS / Linux)
+  chmod +x INICIAR.sh && ./INICIAR.sh
+
+MANUAL (sin los lanzadores)
+  python -m pip install yt-dlp imageio-ffmpeg mutagen
+  python descargar_web.py
+
+ARCHIVOS
+  descargar_web.py      servidor local + API (sirve la web y encola descargas)
+  descargar_youtube.py  descarga con yt-dlp (MP3 320 / MP4 1080p; reintenta 403)
+  requirements.txt      dependencias de Python
+  INICIAR.bat / .sh     lanzadores (instalan dependencias y arrancan)
+  app-download-youtube/ la interfaz (el servidor la sirve en http://127.0.0.1:8765)
+  LEEME.txt             este archivo
+
+NOTAS
+  - Si YouTube responde 403 Forbidden, el servidor reintenta solo (rota el
+    cliente de YouTube). Si persiste: Ajustes -> Cookies -> Chrome/Edge/Firefox.
+  - Si Chrome pregunta si permitir el acceso a la red local, acepta.
+  - Uso personal: descarga solo contenido que tengas derecho a usar.

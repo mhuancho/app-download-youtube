@@ -1,0 +1,35 @@
+// Arma cloud/backend-nube/ con todo lo necesario para subir a GitHub y
+// desplegar en Render (o cualquier hosting Python).
+//   Uso:  npm run cloud   (desde app-download-youtube)
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { zipSync } from 'fflate';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const WEB = path.resolve(__dirname, '..');
+const REPO = path.resolve(WEB, '..');
+const OUT = path.join(__dirname, 'backend-nube');
+
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+
+const files = {};
+for (const nombre of ['descargar_web.py', 'descargar_youtube.py']) {
+  files[nombre] = fs.readFileSync(path.join(REPO, nombre));
+}
+files['requirements.txt'] = fs.readFileSync(path.join(WEB, 'servidor-local', 'requirements.txt'));
+for (const nombre of ['render.yaml', 'Procfile', 'README.md']) {
+  files[nombre] = fs.readFileSync(path.join(__dirname, nombre));
+}
+files['.gitignore'] = Buffer.from('__pycache__/\n*.pyc\n_DESCARGAS/\n.env\n');
+
+for (const [nombre, data] of Object.entries(files)) {
+  fs.writeFileSync(path.join(OUT, nombre), data);
+}
+const zipped = {};
+for (const [nombre, data] of Object.entries(files)) {
+  zipped[`backend-nube/${nombre}`] = new Uint8Array(data);
+}
+fs.writeFileSync(path.join(__dirname, 'backend-nube.zip'), zipSync(zipped, { level: 9 }));
+console.log(`cloud/backend-nube/ y cloud/backend-nube.zip listos (${Object.keys(files).length} archivos)`);

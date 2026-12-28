@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download YouTube</title>
+  <meta name="description" content="Download YouTube: descarga vídeos de YouTube a MP3 320 kbps o MP4 1080p para tu biblioteca (VirtualDJ).">
+  <meta name="theme-color" content="#0b0b12">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="#" aria-label="Download YouTube">
+        <span class="brand-disc" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="34" height="34">
+            <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+            <circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+            <circle cx="24" cy="24" r="3.5" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-txt"><strong>DOWNLOAD YOUTUBE</strong><small>mp3 · mp4</small></span>
+      </a>
+
+      <div class="topbar-right">
+        <span id="conn" class="pill pill-off" title="Conexión con el servidor local">
+          <i class="dot" aria-hidden="true"></i><span id="conn-txt">Comprobando…</span>
+        </span>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="Ajustes" title="Ajustes">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.54V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.54 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.54-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.54-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.54V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.54 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.54 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.54 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">BIBLIOTECA · VIRTUALDJ</p>
+      <h1>Baja música a tu biblioteca <span class="grad">en un clic.</span></h1>
+      <p class="lead">Pega un link de YouTube o escribe el nombre de la canción. Se convierte a <b>MP3 320 kbps</b> o <b>MP4 1080p</b>, con etiquetas ID3, y al terminar eliges dónde guardarlo.</p>
+      <ul class="chips">
+        <li>MP3 320 kbps</li>
+        <li>MP4 hasta 1080p</li>
+        <li>Reintento automático (403)</li>
+        <li>Eliges dónde guardar</li>
+      </ul>
+    </section>
+
+    <div id="offline-banner" class="banner" hidden>
+      <div>
+        <strong>Sin conexión con el servidor de descargas.</strong>
+        Revisa la dirección del servidor en <button id="banner-settings" class="btn-txt" type="button">Ajustes</button>.
+        Si usas el servidor local, ejecútalo en tu PC: <code>python descargar_web.py</code>
+        — ¿no lo tienes? <a class="link" href="servidor-local.zip" download>Descargar servidor local (.zip)</a>
+      </div>
+    </div>
+
+    <section class="grid">
+      <article class="card card-download">
+        <div class="card-head">
+          <h2>Nueva descarga</h2>
+          <span class="hint">URL o búsqueda</span>
+        </div>
+
+        <form id="form-descarga" class="form" novalidate>
+          <div class="seg" role="radiogroup" aria-label="Formato">
+            <label>
+              <input type="radio" name="modo" value="mp3" checked>
+              <span>MP3 <em>audio · 320 kbps</em></span>
+            </label>
+            <label>
+              <input type="radio" name="modo" value="mp4">
+              <span>MP4 <em>video · 1080p</em></span>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="lbl">URL de YouTube o nombre de la canción</span>
+            <div class="input-row">
+              <input id="in-url" name="url" type="text" autocomplete="off" spellcheck="false"
+                     placeholder="https://www.youtube.com/watch?v=…   o   Daddy Yankee - Gasolina">
+              <button id="btn-paste" class="btn btn-ghost" type="button" title="Pegar desde el portapapeles">Pegar</button>
+            </div>
+          </label>
+
+          <div class="actions">
+            <button id="btn-descargar" class="btn btn-primary" type="submit">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
+              </svg>
+              Descargar
+            </button>
+            <span id="form-note" class="hint">Si YouTube responde 403, se reintenta solo.</span>
+          </div>
+        </form>
+      </article>
+
+      <article class="card card-queue">
+        <div class="card-head">
+          <h2>Cola</h2>
+          <button id="btn-limpiar" class="btn-txt" type="button">Limpiar</button>
+        </div>
+        <ul id="jobs" class="jobs" aria-live="polite"></ul>
+        <div id="jobs-empty" class="empty">
+          <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="24" cy="24" r="6" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M24 9v5M24 34v5M9 24h5M34 24h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <p>Aún no hay descargas en esta sesión.<br>Pega una URL y dale a <b>Descargar</b>.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid grid-2">
+      <article class="card">
+        <div class="card-head">
+          <h2>Descarga en bloque</h2>
+          <span class="hint">una por línea</span>
+        </div>
+        <p class="hint">Pega varias URLs o nombres (como las listas <code>_FALTANTES_*.txt</code>). Se encolan todas.</p>
+        <textarea id="txt-lista" rows="6" spellcheck="false" placeholder="2 Unlimited - Tribal Dance&#10;https://www.youtube.com/watch?v=…&#10;SNAP! - The Power"></textarea>
+        <div class="inline-row">
+          <label class="check"><input type="checkbox" id="chk-mp4-lote"> MP4 (video)</label>
+          <button id="btn-lote" class="btn btn-primary" type="button">Encolar lista</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Cómo funciona</h2>
+        </div>
+        <ol class="steps">
+          <li><b>Pega la URL</b> o escribe el nombre: se busca el primer resultado de YouTube.</li>
+          <li><b>Elige formato</b>: MP3 320 kbps o MP4 1080p y descarga.</li>
+          <li><b>Descarga</b>: si aparece 403 Forbidden, el servidor reintenta rotando cliente y esperando.</li>
+        </ol>
+        <p class="hint" id="p-hint-local">Esta web es la interfaz (se puede desplegar en Netlify). Las descargas las hace el servidor local <code>descargar_web.py</code> en tu PC. Si ves «sin conexión», arráncalo con <code>python descargar_web.py</code>.</p>
+        <p class="hint" id="p-zip-local">¿No tienes el servidor local? <a class="link" href="servidor-local.zip" download>Descárgalo aquí (ZIP)</a> — descomprime y ejecuta <code>INICIAR.bat</code> (o <code>python descargar_web.py</code>).</p>
+        <p class="hint" id="p-nube" hidden>Conectado a tu servidor remoto: cuando una descarga quede <b>Listo</b>, pulsa <b>Guardar archivo…</b> y elige la carpeta.</p>
+      </article>
+    </section>
+
+    <section class="card history-wrap">
+      <div class="card-head">
+        <h2>Historial</h2>
+        <button id="btn-historial" class="btn-txt" type="button">Borrar</button>
+      </div>
+      <ul id="history" class="history"></ul>
+      <p id="history-empty" class="empty-line">Todavía no hay descargas completadas.</p>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <p>Download YouTube — uso personal. Descarga solo contenido que tengas derecho a usar.</p>
+    <p class="hint" id="p-pie-local">Servidor local: <code>python descargar_web.py</code> · Web desplegable en Netlify (carpeta <code>app-download-youtube/</code>).</p>
+  </footer>
+
+  <dialog id="dlg-settings" class="dialog">
+    <form method="dialog" class="dialog-form" id="form-settings">
+      <h2>Ajustes</h2>
+      <label class="field">
+        <span class="lbl">Dirección del servidor local (API)</span>
+        <input id="in-api" type="text" spellcheck="false" placeholder="http://127.0.0.1:8765">
+        <span class="hint">Si abres la web desde Netlify, esto apunta a tu PC. Si la abres desde <code>python descargar_web.py</code>, déjalo vacío.</span>
+      </label>
+      <label class="field">
+        <span class="lbl">Cookies de YouTube (si el 403 persiste)</span>
+        <select id="sel-cookies">
+          <option value="">Sin cookies (primero prueba así)</option>
+          <option value="chrome">Chrome</option>
+          <option value="edge">Edge</option>
+          <option value="firefox">Firefox</option>
+          <option value="brave">Brave</option>
+          <option value="opera">Opera</option>
+        </select>
+        <span class="hint">Usa las cookies del navegador para saltar la verificación de YouTube. Si yt-dlp lo pide, cierra el navegador.</span>
+      </label>
+      <label class="field">
+        <span class="lbl">Token de la API (si tu servidor en la nube lo pide)</span>
+        <input id="in-token" type="text" spellcheck="false" autocomplete="off" placeholder="X-API-Token (opcional)">
+        <span class="hint">Solo si alojaste el backend con API_TOKEN. Se guarda en este navegador.</span>
+      </label>
+      <div class="dialog-actions">
+        <button id="btn-test" class="btn btn-ghost" type="button">Probar conexión</button>
+        <button id="btn-save" class="btn btn-primary" value="save">Guardar</button>
+        <button class="btn btn-ghost" value="cancel" formnovalidate>Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="tpl-job">
+    <li class="job">
+      <div class="job-ico" aria-hidden="true"></div>
+      <div class="job-body">
+        <div class="job-top">
+          <span class="job-title"></span>
+          <span class="job-badge"></span>
+        </div>
+        <div class="job-sub"></div>
+        <div class="job-bar"><i></i></div>
+        <details class="job-log"><summary>Registro</summary><pre></pre></details>
+      </div>
+    </li>
+  </template>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Render.com — backend en la nube de Download YouTube (modo nube: descarga directa)
+# Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: download-youtube-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python descargar_web.py --nube
+    healthCheckPath: /api/health
+    envVars:
+      - key: API_TOKEN
+        generateValue: true          # Render genera un token; copialo para la web
+      - key: DOWNLOAD_YOUTUBE_NUBE
+        value: "1"
+      - key: PYTHON_VERSION
+        value: "3.12.6"
