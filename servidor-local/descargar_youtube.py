@@ -99,12 +99,15 @@ _RE_INTENTABLE = re.compile(
     r"unable to download|http error 5\d\d|service unavailable|"
     r"try again|try later|econn|eai_again|fragment|urlopen error|getaddrinfo|"
     r"name or service not known|network is unreachable|no route to host|"
-    r"broken pipe|ssl", re.I)
+    r"broken pipe|ssl|"
+    # errores que dependen del cliente de YouTube elegido: conviene probar el siguiente
+    r"requested format is not available|no video formats|no player url|"
+    r"player response|unable to extract", re.I)
 _NO_REINTENTABLE = re.compile(
     r"video unavailable|this video (?:is )?(?:not available|unavailable|has been removed)|"
     r"private video|members[- ]only|age[- ]restricted|inappropriate|"
     r"copyright|confirm your age|is not a valid url|unsupported url|"
-    r"no video formats|requested format is not available|playlist does not exist", re.I)
+    r"playlist does not exist", re.I)
 
 
 def _corto(msg, n=170):
