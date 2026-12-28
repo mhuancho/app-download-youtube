@@ -308,7 +308,34 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     self._json({"ok": False, "error": "job no encontrado"}, 404)
             return
+        if path in ("", "/") and not (WEB_DIR / "index.html").is_file():
+            self._raiz_api()
+            return
         self._estatico(path)
+
+    def _raiz_api(self):
+        """GET / cuando no hay interfaz web (modo nube en Render): pagina simple
+        de estado, para que la URL del backend no responda 404."""
+        html = (
+            "<!doctype html><html lang='es'><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            "<title>Download YouTube · API</title>"
+            "<body style='font-family:system-ui,Segoe UI,Arial;background:#0f1115;"
+            "color:#e6e8ee;padding:40px;line-height:1.5'>"
+            "<h1 style='margin:0 0 8px'>Download YouTube · API en la nube</h1>"
+            "<p>Este es el servidor de descargas (modo nube). La interfaz web es tu "
+            "sitio de Netlify; aquí solo viven la API y <code>/api/health</code>.</p>"
+            "<p>Estado: <a style='color:#8ab4ff' href='api/health'>/api/health</a></p>"
+            "</body></html>"
+        )
+        body = html.encode("utf-8")
+        self.send_response(200)
+        self._cors()
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def _enviar_archivo(self, jid):
         """GET /api/jobs/<id>/archivo -> entrega el MP3/MP4 descargado (modo nube)."""
