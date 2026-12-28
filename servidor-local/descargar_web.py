@@ -106,6 +106,19 @@ def _cookies_nube():
     return _COOKIES_NUBE or None
 
 
+def _estado_cookies():
+    """Para /api/health: cuantas lineas de cookies de YouTube llegan a la nube
+    (0 = sin YT_COOKIES / YT_COOKIES_B64, o no se pudieron leer)."""
+    ruta = _cookies_nube()
+    if not ruta:
+        return 0
+    try:
+        with open(ruta, encoding="utf-8", errors="replace") as fh:
+            return sum(1 for ln in fh if ln.strip() and not ln.lstrip().startswith("#"))
+    except OSError:
+        return 0
+
+
 def _zip_servidor_local():
     """ZIP con el servidor local (descargar_web.py + descargar_youtube.py +
     plantillas de app-download-youtube/servidor-local/) para el boton "Descargar servidor local"."""
@@ -302,6 +315,7 @@ class Handler(BaseHTTPRequestHandler):
                 "yt_dlp": _version_ytdlp(),
                 "reintentos": dy.REINTENTOS_POR_DEFECTO,
                 "nube": NUBE, "auth": bool(API_TOKEN),
+                "cookies": _estado_cookies() if NUBE else 0,
             })
             return
         if path == "/api/jobs" or path.startswith("/api/jobs/"):
