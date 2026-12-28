@@ -18,7 +18,13 @@
   var vistos = {};
   var primeraCarga = true;
   var ocultos = {};
+  var bajando = {};
+  var ultimaFirma = '';
   var timer = null;
+
+  var ICO_BAJAR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" ' +
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>';
 
   /* ------------------------------ utilidades ------------------------------ */
 
@@ -74,7 +80,8 @@
     var pill = $('conn');
     pill.classList.toggle('pill-on', conectado);
     pill.classList.toggle('pill-off', !conectado);
-    $('conn-txt').textContent = conectado ? 'Servidor conectado' : 'Sin conexión';
+    $('conn-txt').innerHTML = !conectado ? 'Sin conexión'
+      : '<span class="solo-ancho">Servidor conectado</span><span class="solo-estrecho">Conectado</span>';
     $('offline-banner').hidden = conectado;
   }
 
@@ -164,41 +171,78 @@
     return '';
   }
 
+  function crearBoton(texto, clase, ayuda, alPulsar) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ' + clase;
+    b.textContent = texto;
+    b.title = ayuda;
+    b.addEventListener('click', alPulsar);
+    return b;
+  }
+
   function pintarJobs() {
     var cont = $('jobs');
     var tpl = $('tpl-job');
-    cont.textContent = '';
     var lista = jobsCache.filter(function (j) { return !ocultos[j.id]; });
     lista.sort(function (a, b) { return (b.creado || 0) - (a.creado || 0); });
+
+    // El sondeo casi siempre trae lo mismo: sin cambios no se repinta, así no se
+    // pierde un clic en los botones.
+    var firma = JSON.stringify([lista, bajando]);
+    if (firma === ultimaFirma) return;
+    ultimaFirma = firma;
+
+    // al repintar, los "Registro" que estaban abiertos siguen abiertos
+    var abiertos = {};
+    cont.querySelectorAll('.job-log[open]').forEach(function (d) {
+      abiertos[d.closest('.job').dataset.id] = true;
+    });
+
+    cont.textContent = '';
     $('jobs-empty').hidden = lista.length > 0;
 
     lista.forEach(function (j) {
       var node = tpl.content.firstElementChild.cloneNode(true);
+      var listo = j.estado === 'listo';
+      var titulo = listo && j.archivo ? j.archivo.replace(/\.(mp3|mp4)$/i, '') : (j.url || '');
       node.classList.add('job--' + j.estado);
       node.querySelector('.job-ico').textContent = iconoEstado(j);
-      node.querySelector('.job-title').textContent = j.url || '';
-      node.querySelector('.job-title').title = j.url || '';
+      node.querySelector('.job-title').textContent = titulo;
+      node.querySelector('.job-title').title = titulo;
       node.querySelector('.job-badge').textContent = textoEstado(j);
 
       var partes = [String(j.modo || '').toUpperCase()];
       if (j.estado === 'reintentando') partes.push('intento ' + j.intento + '/' + j.intentos);
-      if (j.estado === 'listo' && j.archivo) partes.push(j.archivo);
+      // sin "https://" ni el ?si= de compartir, para que quepa en una línea
+      if (listo && j.archivo) {
+        partes.push(String(j.url || '').replace(/^https?:\/\/(www\.)?/, '')
+          .replace(/([?&])si=[^&]*&?/, '$1').replace(/[?&]$/, ''));
+      }
       if (j.estado === 'error' && j.error) partes.push(j.error);
       if (j.estado === 'descargando' && j.mensaje) partes.push(j.mensaje);
       node.querySelector('.job-sub').textContent = partes.join(' · ');
 
-      if (j.estado === 'listo') {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'btn btn-primary job-dl';
-        b.textContent = 'Guardar archivo…';
-        b.title = 'Elige dónde guardar el archivo';
-        b.addEventListener('click', function () { guardarArchivo(j); });
-        node.querySelector('.job-body').appendChild(b);
+      if (listo) {
+        var acciones = node.querySelector('.job-actions');
+        var ocupado = !!bajando[j.id];
+        var bajar = crearBoton(
+          ocupado ? 'Bajando…' : 'Descargar ' + String(j.modo || '').toUpperCase(),
+          'btn-primary job-dl', 'Lo guarda en tu carpeta de Descargas',
+          function () { descargarArchivo(j); });
+        bajar.insertAdjacentHTML('afterbegin', ICO_BAJAR);
+        bajar.disabled = ocupado;
+        acciones.appendChild(bajar);
+        if (typeof window.showSaveFilePicker === 'function') {
+          acciones.appendChild(crearBoton('Guardar en…', 'btn-ghost', 'Elige dónde guardar el archivo',
+            function () { guardarArchivo(j); }));
+        }
       }
 
       var log = j.log || [];
       var det = node.querySelector('.job-log');
+      node.dataset.id = j.id;
+      det.open = !!abiertos[j.id];
       if (log.length) {
         var pre = det.querySelector('pre');
         pre.textContent = log.slice(-40).map(function (l) {
@@ -230,27 +274,36 @@
     });
   }
 
-  // Pide al usuario DONDE guardar (dialogo Guardar como de Chrome/Edge);
-  // si el navegador no trae showSaveFilePicker, lo baja de la forma normal.
+  // Descarga directa: el archivo va a la carpeta de Descargas del navegador.
+  function descargarArchivo(j) {
+    var nombre = j.archivo || ('descarga.' + (j.modo || 'mp3'));
+    bajando[j.id] = true;
+    pintarJobs();
+    _traerArchivo(j).then(function (blob) {
+      _bajarBlob(blob, nombre);
+      toast('Descargado: ' + nombre, 'ok');
+    }).catch(function () {
+      toast('No se pudo bajar el archivo', 'err');
+    }).finally(function () {
+      delete bajando[j.id];
+      pintarJobs();
+    });
+  }
+
+  // Pide al usuario DONDE guardar (dialogo Guardar como de Chrome/Edge). El boton
+  // solo se muestra si el navegador trae showSaveFilePicker.
   function guardarArchivo(j) {
     var nombre = j.archivo || ('descarga.' + (j.modo || 'mp3'));
-    if (typeof window.showSaveFilePicker === 'function') {
-      window.showSaveFilePicker({ suggestedName: nombre }).then(function (handle) {
-        return _traerArchivo(j).then(function (blob) {
-          return handle.createWritable().then(function (w) {
-            return w.write(blob).then(function () { return w.close(); });
-          });
-        }).then(function () { toast('Guardado: ' + nombre, 'ok'); });
-      }).catch(function (e) {
-        if (e && e.name === 'AbortError') return;   // cancelo el dialogo
-        toast('No se pudo guardar el archivo', 'err');
-      });
-    } else {
-      _traerArchivo(j).then(function (blob) {
-        _bajarBlob(blob, nombre);
-        toast('Guardado: ' + nombre, 'ok');
-      }).catch(function () { toast('No se pudo bajar el archivo', 'err'); });
-    }
+    window.showSaveFilePicker({ suggestedName: nombre }).then(function (handle) {
+      return _traerArchivo(j).then(function (blob) {
+        return handle.createWritable().then(function (w) {
+          return w.write(blob).then(function () { return w.close(); });
+        });
+      }).then(function () { toast('Guardado: ' + nombre, 'ok'); });
+    }).catch(function (e) {
+      if (e && e.name === 'AbortError') return;   // cancelo el dialogo
+      toast('No se pudo guardar el archivo', 'err');
+    });
   }
 
   /* ------------------------------ historial ------------------------------- */

@@ -2,7 +2,7 @@
 
 Este backend es el mismo `descargar_web.py` pero en **modo nube**: no usa la
 biblioteca local; descarga el MP3/MP4 y la web lo entrega al navegador con el
-botón **Guardar archivo…** (el navegador pide dónde guardarlo). Así la web
+botón **Descargar** (o **Guardar en…** para elegir dónde). Así la web
 desplegada en Netlify funciona **sin tu PC**.
 
 ```
@@ -88,4 +88,4 @@ Los servidores en la nube comparten IPs y YouTube suele pedir verificación
 | GET | `/api/health` | estado (`nube: true`, `auth: true/false`) |
 | POST | `/api/descargar` | `{ "url": "...", "modo": "mp3\|mp4" }` (cabecera `X-API-Token`) |
 | GET | `/api/jobs` | descargas de la sesión (cabecera `X-API-Token`) |
-| GET | `/api/jobs/<id>/archivo` | entrega el MP3/MP4 resultante, para el «Guardar archivo…» (cabecera `X-API-Token`) |
+| GET | `/api/jobs/<id>/archivo` | entrega el MP3/MP4 resultante, para «Descargar» / «Guardar en…» (cabecera `X-API-Token`) |

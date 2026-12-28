@@ -167,6 +167,7 @@ def _opciones(modo: str, carpeta: Path, cliente: str | None = None,
         "noplaylist": True,
         "ffmpeg_location": FFMPEG,
         "no_warnings": True,
+        "color": "never",   # sin codigos ANSI: los errores salen limpios en la web
         "retries": 5,
         "fragment_retries": 5,
         "extractor_retries": 3,
@@ -203,6 +204,20 @@ def _opciones(modo: str, carpeta: Path, cliente: str | None = None,
             "postprocessors": [{"key": "FFmpegMetadata"}],
         })
     return o
+
+
+def _cookies_legibles(modo: str, cookies: str | None, log) -> str | None:
+    """Devuelve `cookies` si yt-dlp puede leerlas. Si no (navegador abierto,
+    cifrado, sin perfil...), avisa y devuelve None para descargar sin ellas."""
+    if not cookies:
+        return None
+    try:
+        with yt_dlp.YoutubeDL(_opciones(modo, DESCARGAS, cookies=cookies)) as ydl:
+            ydl.cookiejar   # las lee ahora, sin tocar la red
+    except Exception:  # noqa: BLE001
+        log(f"   No pude leer las cookies ({cookies}) -> sigo sin cookies")
+        return None
+    return cookies
 
 
 def _ruta_final(info, carpeta: Path):
@@ -285,7 +300,8 @@ def descargar(url_o_busqueda: str, modo: str, cajon: str | None = None,
     Si YouTube responde 403 Forbidden / unable to download video data (o un error
     de red), reintenta solo: rota el cliente de YouTube (web_safari, tv, ios,
     android_vr...) y espera entre intentos.
-      cookies:        nombre de navegador (chrome/edge/firefox) o ruta a cookies.txt
+      cookies:        nombre de navegador (chrome/edge/firefox) o ruta a cookies.txt;
+                      si no se pueden leer, descarga sin ellas
       reintentos:     cuantos intentos en total (por defecto REINTENTOS_POR_DEFECTO)
       log(msg):       callback opcional para los mensajes
       al_reintentar(intento, total): callback opcional cuando va a reintentar
@@ -301,6 +317,7 @@ def descargar(url_o_busqueda: str, modo: str, cajon: str | None = None,
     intentos = max(1, int(reintentos or REINTENTOS_POR_DEFECTO))
 
     log(f"\n>> Descargando ({modo.upper()}): {url_o_busqueda}")
+    cookies = _cookies_legibles(modo, cookies, log)
     info = None
     for n in range(1, intentos + 1):
         cliente = _CLIENTES_YT[(n - 1) % len(_CLIENTES_YT)]

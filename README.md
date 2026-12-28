@@ -84,7 +84,7 @@ Luego sigue **`cloud/README.md`**: subir `cloud/backend-nube/` a un repo de
 GitHub → Render (Blueprint con `render.yaml`) → copiar la URL y `API_TOKEN` →
 en la web: Ajustes → API = `https://…onrender.com`, Token = `API_TOKEN`.
 En modo nube la API expone `GET /api/jobs/<id>/archivo` y la web muestra el
-botón **Guardar archivo…** (eliges dónde guardarlo en tu dispositivo). Para fijar la URL
+botón **Descargar** (y **Guardar en…** para elegir dónde guardarlo). Para fijar la URL
 por defecto en el build: variable `VITE_API_URL` (Netlify → Environment
 variables) — o simplemente el campo de Ajustes.
 
@@ -97,9 +97,9 @@ variables) — o simplemente el campo de Ajustes.
    el acceso a la red local, acepta.
 3. Pega una URL de YouTube o escribe el nombre de la canción, elige **MP3** o
    **MP4** → **Descargar**.
-4. Cuando la descarga quede **Listo**, pulsa **Guardar archivo…**: el navegador
-   te pide **dónde guardarlo** (diálogo *Guardar como* en Chrome/Edge; en otros
-   navegadores va a tu carpeta de Descargas).
+4. Cuando la descarga quede **Listo**, pulsa **Descargar MP3/MP4**: va a tu
+   carpeta de Descargas. En Chrome/Edge, **Guardar en…** te deja elegir **dónde
+   guardarlo** (diálogo *Guardar como*).
 
 ### Si YouTube responde 403 Forbidden
 
