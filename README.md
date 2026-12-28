@@ -66,6 +66,10 @@ npx netlify-cli deploy --build --prod      # usa netlify.toml (build + publish)
 app.netlify.com → **Add new site → Deploy manually**.
 (También se puede arrastrar `app-download-youtube/` directo: la fuente es estática y funciona sin build.)
 
+> Si el repo conectado a Netlify contiene **solo esta carpeta** (sin la biblioteca),
+> el build encuentra los `.py` en `servidor-local/` y arma igual `servidor-local.zip`.
+> Si tampoco están ahí, el build termina bien pero avisa que falta el ZIP.
+
 ## Modo nube (que funcione online, sin tu PC)
 
 Para que la web desplegada en Netlify descargue **sin depender de tu PC**, el
@@ -80,7 +84,7 @@ Luego sigue **`cloud/README.md`**: subir `cloud/backend-nube/` a un repo de
 GitHub → Render (Blueprint con `render.yaml`) → copiar la URL y `API_TOKEN` →
 en la web: Ajustes → API = `https://…onrender.com`, Token = `API_TOKEN`.
 En modo nube la API expone `GET /api/jobs/<id>/archivo` y la web muestra el
-botón **Descargar archivo** (se guarda en tu dispositivo). Para fijar la URL
+botón **Guardar archivo…** (eliges dónde guardarlo en tu dispositivo). Para fijar la URL
 por defecto en el build: variable `VITE_API_URL` (Netlify → Environment
 variables) — o simplemente el campo de Ajustes.
 
@@ -135,6 +139,8 @@ app-download-youtube/
   package.json     scripts: dev / build / preview (Vite)
   vite.config.js   salida: dist/ + empaquetado del servidor local (plugin)
   servidor-local/  plantillas del ZIP: LEEME.txt, INICIAR.bat, INICIAR.sh, requirements.txt
+                   + copias de descargar_web.py y descargar_youtube.py que sincroniza
+                   cada build (así un repo que solo tenga esta carpeta arma el ZIP)
   dist/            resultado de npm run build (generado, ignorado por git):
                    index.html + assets/ + servidor-local/ + servidor-local.zip
   README.md

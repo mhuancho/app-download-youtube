@@ -13,13 +13,51 @@ const API_LOCAL = 'http://127.0.0.1:8765/api/health';
 const PYTHON = ['descargar_web.py', 'descargar_youtube.py'];
 // La web en fuente, para que el servidor empaquetado sirva la interfaz en :8765
 const WEB_FILES = ['index.html', 'styles.css', 'app.js', 'favicon.svg'];
-// Plantillas versionadas: LEEME.txt, INICIAR.bat, INICIAR.sh, requirements.txt
+// Plantillas versionadas (LEEME.txt, INICIAR.bat, INICIAR.sh, requirements.txt)
+// + copias de los .py para que el repo solo-web (Netlify) sea autosuficiente.
 const PLANTILLAS = path.join(__dirname, 'servidor-local');
+
+/**
+ * Busca los .py del servidor local: primero en la biblioteca (carpeta padre,
+ * .../old-school/descargar_web.py), luego en esta carpeta (repo solo-web con
+ * los .py en la raiz) y por ultimo en las copias de servidor-local/.
+ * Devuelve { nombre: ruta } solo con los que existen.
+ */
+function _buscarPython() {
+  const hallados = {};
+  for (const nombre of PYTHON) {
+    for (const dir of [REPO, __dirname, PLANTILLAS]) {
+      const ruta = path.join(dir, nombre);
+      if (fs.existsSync(ruta)) { hallados[nombre] = ruta; break; }
+    }
+  }
+  return hallados;
+}
+
+/** Copia descargar_web.py y descargar_youtube.py a servidor-local/ cuando se
+ *  construye desde la biblioteca: asi subir SOLO la carpeta web a GitHub
+ *  (repo de Netlify) alcanza para que el build arme servidor-local.zip. */
+function _sincronizarCopias() {
+  for (const nombre of PYTHON) {
+    const origen = path.join(REPO, nombre);
+    if (!fs.existsSync(origen)) continue;   // repo solo-web: usa lo que ya hay
+    const copia = path.join(PLANTILLAS, nombre);
+    const datos = fs.readFileSync(origen);
+    let igual = false;
+    try { igual = fs.existsSync(copia) && fs.readFileSync(copia).equals(datos); } catch { /* noop */ }
+    if (!igual) {
+      fs.mkdirSync(PLANTILLAS, { recursive: true });
+      fs.writeFileSync(copia, datos);
+      console.log(`  [servidor-local] copia actualizada: servidor-local/${nombre}`);
+    }
+  }
+}
 
 /**
  * Al hacer `npm run build`:
  *   - copia descargar_web.py + descargar_youtube.py + plantillas a dist/servidor-local/
  *   - genera dist/servidor-local.zip (para el boton "Descargar servidor local" de la web)
+ * Si los .py no estan (repo solo-web sin copias), el build sigue SIN el ZIP.
  */
 function empaquetarServidorLocal() {
   return {
@@ -29,14 +67,25 @@ function empaquetarServidorLocal() {
       const dist = path.resolve(__dirname, 'dist');
       const outDir = path.join(dist, 'servidor-local');
       fs.rmSync(outDir, { recursive: true, force: true });
+      fs.rmSync(path.join(dist, 'servidor-local.zip'), { force: true });
+
+      _sincronizarCopias();
+      const py = _buscarPython();
+      const faltan = PYTHON.filter((n) => !py[n]);
+      if (faltan.length) {
+        console.warn(`  [servidor-local] faltan ${faltan.join(', ')}: el build sigue SIN ` +
+                     'servidor-local.zip (copia esos .py a la raiz del repo o a servidor-local/)');
+        return;
+      }
       fs.mkdirSync(outDir, { recursive: true });
 
       const archivos = {};
       for (const nombre of PYTHON) {
-        archivos[nombre] = fs.readFileSync(path.join(REPO, nombre));
+        archivos[nombre] = fs.readFileSync(py[nombre]);
       }
       if (fs.existsSync(PLANTILLAS)) {
         for (const nombre of fs.readdirSync(PLANTILLAS)) {
+          if (PYTHON.includes(nombre)) continue;   // ya van arriba
           const f = path.join(PLANTILLAS, nombre);
           if (fs.statSync(f).isFile()) archivos[nombre] = fs.readFileSync(f);
         }
@@ -107,9 +156,13 @@ function levantarServidorPython() {
       console.warn('  [python] no encontre python; arranca el servidor a mano: python descargar_web.py');
       return;
     }
-    const script = path.join(REPO, 'descargar_web.py');
+    const script = _buscarPython()['descargar_web.py'];
+    if (!script) {
+      console.warn('  [python] no encontre descargar_web.py; arranca el servidor a mano');
+      return;
+    }
     proc = spawn(py.cmd, [...py.pre, script, '--no-browser'], {
-      cwd: REPO,
+      cwd: path.dirname(script),
       stdio: 'inherit',
       env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
     });

@@ -14,9 +14,19 @@ const OUT = path.join(__dirname, 'backend-nube');
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
+// Los .py salen de la biblioteca (carpeta padre) o, si el repo es solo la web,
+// de las copias en servidor-local/ (las mantiene `npm run build`).
+function leerPy(nombre) {
+  for (const dir of [REPO, WEB, path.join(WEB, 'servidor-local')]) {
+    const ruta = path.join(dir, nombre);
+    if (fs.existsSync(ruta)) return fs.readFileSync(ruta);
+  }
+  throw new Error(`No encontre ${nombre} (ni en ${REPO} ni en servidor-local/)`);
+}
+
 const files = {};
 for (const nombre of ['descargar_web.py', 'descargar_youtube.py']) {
-  files[nombre] = fs.readFileSync(path.join(REPO, nombre));
+  files[nombre] = leerPy(nombre);
 }
 files['requirements.txt'] = fs.readFileSync(path.join(WEB, 'servidor-local', 'requirements.txt'));
 for (const nombre of ['render.yaml', 'Procfile', 'README.md']) {

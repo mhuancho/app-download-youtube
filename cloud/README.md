@@ -2,8 +2,8 @@
 
 Este backend es el mismo `descargar_web.py` pero en **modo nube**: no usa la
 biblioteca local; descarga el MP3/MP4 y la web lo entrega al navegador con el
-botón **Descargar archivo**. Así la web desplegada en Netlify funciona **sin tu
-PC**.
+botón **Guardar archivo…** (el navegador pide dónde guardarlo). Así la web
+desplegada en Netlify funciona **sin tu PC**.
 
 ```
 web (Netlify)  ──HTTPS──►  backend Python en la nube (Render)  ──►  YouTube
