@@ -43,3 +43,14 @@ for (const [nombre, data] of Object.entries(files)) {
 }
 fs.writeFileSync(path.join(__dirname, 'backend-nube.zip'), zipSync(zipped, { level: 9 }));
 console.log(`cloud/backend-nube/ y cloud/backend-nube.zip listos (${Object.keys(files).length} archivos)`);
+
+// Carpeta de despliegue en la biblioteca (la que se sube al repo de GitHub que
+// lee Render): si existe ../api-download-youtube, se refresca con los mismos
+// archivos (los 7 en la raiz; no toca nada mas que haya ahi, p. ej. .git).
+const DEPLOY = path.resolve(REPO, 'api-download-youtube');
+if (fs.existsSync(DEPLOY)) {
+  for (const [nombre, data] of Object.entries(files)) {
+    fs.writeFileSync(path.join(DEPLOY, nombre), data);
+  }
+  console.log(`api-download-youtube/ actualizado (${Object.keys(files).length} archivos)`);
+}
